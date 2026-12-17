@@ -157,7 +157,7 @@ NS = {"x": "http://www.loc.gov/mods/v3"}
 
 
 def get_roll_type_for_druid(druid, redownload_xml):
-    """Obtains a .xml metadata file for the roll specified by DRUID either
+    """Obtains a .mods metadata file for the roll specified by DRUID either
     from the local xml/ folder or the Stanford Digital Repository, then
     parses the XML to build the metadata dictionary for the roll.
     """
@@ -171,10 +171,10 @@ def get_roll_type_for_druid(druid, redownload_xml):
         except IndexError:
             return None
 
-    xml_filepath = Path(f"xml/{druid}.xml")
+    xml_filepath = Path(f"xml/{druid}.mods")
 
     if not xml_filepath.exists() or redownload_xml:
-        response = requests.get(f"{PURL_BASE}{druid}.xml")
+        response = requests.get(f"{PURL_BASE}{druid}.mods")
         xml_data = response.text
         with xml_filepath.open("w", encoding="utf-8") as _fh:
             _fh.write(xml_data)
@@ -182,10 +182,7 @@ def get_roll_type_for_druid(druid, redownload_xml):
         xml_data = xml_filepath.open("r", encoding="utf-8").read()
 
     try:
-        mods_xml = (
-            "<mods" + xml_data.split(r"<mods")[1].split(r"</mods>")[0] + "</mods>"
-        )
-        xml_tree = etree.fromstring(mods_xml)
+        xml_tree = etree.fromstring(xml_data.encode("utf-8"))
     except etree.XMLSyntaxError:
         logging.error(
             f"Unable to parse XML metadata for {druid} - record is likely missing."
@@ -628,7 +625,7 @@ def main():
     argparser.add_argument(
         "--redownload-metadata",
         action="store_true",
-        help="Always download XML metadata files, overwriting files in xml/",
+        help="Always download MODS metadata files, overwriting files in xml/",
     )
     argparser.add_argument(
         "--redownload-images",
