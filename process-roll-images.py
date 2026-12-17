@@ -117,6 +117,7 @@ IGNORE_REWIND_HOLE = [
     "pp228yz4317",
     "pc228zw1709",
     "st828pc9818",
+    "hd739fv7448",
 ]
 
 # This can be used in a last-ditch attempt to strongarm a roll's tracker
